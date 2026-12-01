@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Asset Register</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><i class="fa-solid fa-server"></i><div><strong>AssetDesk</strong><small>IT Department</small></div></div>
+  <nav>
+    <button class="nav-btn active" data-page="dashboard"><i class="fa-solid fa-gauge-high"></i>Dashboard</button>
+    <button class="nav-btn" data-page="assets"><i class="fa-solid fa-laptop"></i>All Assets</button>
+    <button class="nav-btn" data-page="add"><i class="fa-solid fa-circle-plus"></i>Add New Asset</button>
+    <button class="nav-btn" data-page="maintenance"><i class="fa-solid fa-screwdriver-wrench"></i>Maintenance &amp; Repairs</button>
+    <button class="nav-btn" data-page="reports"><i class="fa-solid fa-chart-pie"></i>Reports</button>
+    <button class="nav-btn" data-page="settings"><i class="fa-solid fa-gear"></i>Settings</button>
+  </nav>
+</aside>
+
+<div class="main">
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="top-right">
+      <label class="global-search"><i class="fa-solid fa-magnifying-glass"></i><input id="globalSearch" type="search" placeholder="Search assets..."></label>
+      <span class="date" id="today"></span>
+      <button class="icon-btn" id="bellBtn" aria-label="Notifications"><i class="fa-regular fa-bell"></i><span class="dot" id="bellDot"></span></button>
+      <div class="avatar" title="IT Administrator">IT</div>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="page active" id="page-dashboard">
+      <div class="cards" id="statCards"></div>
+      <div class="grid2">
+        <div class="panel"><h2>Recently added assets</h2><div id="recentAssets"></div></div>
+        <div class="panel"><h2>Equipment requiring attention</h2><div id="attention"></div></div>
+        <div class="panel"><h2>Asset status overview</h2><div id="statusOverview"></div></div>
+        <div class="panel"><h2>Recent maintenance activity</h2><div id="recentMaint"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== ALL ASSETS ===== -->
+    <section class="page" id="page-assets">
+      <div class="toolbar">
+        <label class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search" type="search" placeholder="Search by ID, name, serial, employee..."></label>
+        <select id="fCategory"></select><select id="fDept"></select><select id="fCond"></select><select id="fStatus"></select>
+        <button class="btn ghost" id="clearFilters">Clear filters</button>
+        <button class="btn primary" data-goto="add"><i class="fa-solid fa-plus"></i> Add asset</button>
+      </div>
+      <div class="panel table-wrap">
+        <table id="assetTable"><thead></thead><tbody></tbody></table>
+        <div class="pager" id="pager"></div>
+      </div>
+    </section>
+
+    <!-- ===== ADD / EDIT ASSET ===== -->
+    <section class="page" id="page-add">
+      <form class="panel form" id="assetForm" novalidate>
+        <h2 id="formTitle">Register new asset</h2>
+        <div class="form-grid">
+          <div class="field"><label for="fId">Asset ID</label><input id="fId" readonly></div>
+          <div class="field"><label for="fName">Asset name *</label><input id="fName"><small class="err"></small></div>
+          <div class="field"><label for="fCat">Category *</label><select id="fCat"></select><small class="err"></small></div>
+          <div class="field"><label for="fBrand">Brand / Manufacturer *</label><input id="fBrand"><small class="err"></small></div>
+          <div class="field"><label for="fModel">Model</label><input id="fModel"></div>
+          <div class="field"><label for="fSerial">Serial number *</label><input id="fSerial"><small class="err"></small></div>
+          <div class="field"><label for="fEmp">Assigned employee</label><input id="fEmp" placeholder="Leave blank if unassigned"></div>
+          <div class="field"><label for="fDep">Department *</label><select id="fDep"></select><small class="err"></small></div>
+          <div class="field"><label for="fLoc">Location *</label><input id="fLoc"><small class="err"></small></div>
+          <div class="field"><label for="fPurchase">Purchase date *</label><input id="fPurchase" type="date"><small class="err"></small></div>
+          <div class="field"><label for="fCost">Purchase cost (USD)</label><input id="fCost" type="number" min="0" step="0.01"><small class="err"></small></div>
+          <div class="field"><label for="fWarranty">Warranty expiry *</label><input id="fWarranty" type="date"><small class="err"></small></div>
+          <div class="field"><label for="fCondition">Condition *</label><select id="fCondition"></select></div>
+          <div class="field"><label for="fStat">Status *</label><select id="fStat"></select></div>
+          <div class="field full"><label for="fNotes">Additional notes</label><textarea id="fNotes" rows="3"></textarea></div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn ghost" id="cancelForm">Cancel</button>
+          <button type="submit" class="btn primary" id="saveBtn">Save asset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== MAINTENANCE ===== -->
+    <section class="page" id="page-maintenance">
+      <div class="toolbar">
+        <select id="mStatusFilter"></select>
+        <span class="spacer"></span>
+        <button class="btn primary" id="newTicket"><i class="fa-solid fa-plus"></i> New maintenance request</button>
+      </div>
+      <div class="panel"><h2>Assets currently under repair</h2><div id="underRepair"></div></div>
+      <div class="panel table-wrap"><table id="maintTable"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ===== REPORTS ===== -->
+    <section class="page" id="page-reports">
+      <div class="toolbar"><span class="spacer"></span><button class="btn primary" id="exportCsv"><i class="fa-solid fa-file-csv"></i> Export assets to CSV</button></div>
+      <div class="grid2">
+        <div class="panel"><h2>Assets by category</h2><div id="rCat"></div></div>
+        <div class="panel"><h2>Assets by department</h2><div id="rDept"></div></div>
+        <div class="panel"><h2>Assets by condition</h2><div id="rCond"></div></div>
+        <div class="panel"><h2>Equipment under repair</h2><div id="rRepair"></div></div>
+        <div class="panel full"><h2>Warranties expiring within 90 days</h2><div id="rWarranty"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="page" id="page-settings">
+      <div class="panel settings">
+        <h2>Data management</h2>
+        <p>All records are stored in this browser using LocalStorage.</p>
+        <div class="form-actions left">
+          <button class="btn ghost" id="exportCsv2"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+          <button class="btn ghost" id="resetData"><i class="fa-solid fa-rotate-left"></i> Restore sample data</button>
+          <button class="btn danger" id="clearData"><i class="fa-solid fa-trash"></i> Delete all records</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal + toast containers -->
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
